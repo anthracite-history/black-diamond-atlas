@@ -1036,14 +1036,31 @@
   var results = [];
   var activeResult = -1;
   var searchTimer = null, searchReq = 0;
-  var places = [], placesAsked = false;   // data/places.json, fetched the first time something is searched
+  var places = [], placesAsked = false;   // data/places.json: for search, and the town names always on the map
   function loadPlaces() {
     placesAsked = true;
     getJson('data/places.json').then(function (d) {
       places = d.map(function (r) { return { name: r[0], kind: r[1], latlng: L.latLng(r[2], r[3]), plain: plain(r[0]) }; });
+      drawTownNames();
       if (searchInput.value.trim().length >= 2) runSearch();
     }).catch(function () { placesAsked = false; });
   }
+
+  // Village, town and patch-town names, always on once zoomed in enough to read them. Only the ones in view are
+  // drawn; towns that are gone are in italics.
+  var townNames = L.layerGroup().addTo(map);
+  function drawTownNames() {
+    townNames.clearLayers();
+    if (map.getZoom() < 12) return;
+    var view = map.getBounds().pad(0.2);
+    places.forEach(function (p) {
+      if (p.kind.indexOf('Village') !== 0 || !view.contains(p.latlng)) return;
+      L.marker(p.latlng, { interactive: false, keyboard: false, icon: L.divIcon({
+        className: 'town-name' + (p.kind === 'Village' ? '' : ' gone'), iconSize: null, html: '<span>' + escapeHtml(p.name) + '</span>'
+      }) }).addTo(townNames);
+    });
+  }
+  map.on('moveend', drawTownNames);
 
   function parseCoords(q) {
     var m = /^\s*(-?\d{1,2}(?:\.\d+)?)\s*[,\s]\s*(-?\d{1,3}(?:\.\d+)?)\s*$/.exec(q);
@@ -1670,6 +1687,7 @@
   setGround(state.ground);
   setMode(state.mode);
   renderNotes();
+  loadPlaces();
   if (state.older) setTime(true);
 
   // Chip rows that run off the side get the fade at their edge (CSS .more) until scrolled to the end.

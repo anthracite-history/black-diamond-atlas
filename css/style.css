@@ -418,3 +418,11 @@ kbd {
 .map-top .extras .chip:has(input:checked), .map-top .mines .chip:has(input:checked) {
   background: var(--accent-tint); color: var(--accent);
 }
+
+/* Village, town and patch-town names on the map: white with a dark halo, so they read on LIDAR, photos and topos. */
+.town-name span {
+  position: absolute; transform: translate(-50%, -50%); white-space: nowrap; pointer-events: none;
+  font: 600 12px/1 var(--sans); letter-spacing: 0.02em; color: #fff;
+  text-shadow: 0 0 3px #000, 0 0 2px #000, 0 0 1px #000;
+}
+.town-name.gone span { font-style: italic; font-weight: 400; color: var(--text-soft); }

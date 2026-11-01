@@ -50,7 +50,8 @@ Keys: `1`–`6` views, `T` time travel, `←` `→` years, `Space` play, `F` `S`
 - `data/rails-traced.geojson` – old lines traced by hand from USGS topo sheets and checked against the LIDAR, plus short curved joins that close gaps where a mapped line stops just short of the next
   (positions about 30–50 m)
 - `data/places.json` – about 2,300 villages, patch towns, old stations, mines and post offices in the anthracite counties, for
-  search, from the USGS place names (GNIS, 2021 file, the last with mines and stations). Rebuild: `tools/gnis_places.py`
+  search and the village and patch-town names always shown on the map (from zoom 12), from the USGS place names
+  (GNIS, 2021 file, the last with mines and stations; gone towns in italics). Rebuild: `tools/gnis_places.py`
 - `serve.ps1` – preview on this computer: `powershell -ExecutionPolicy Bypass -File serve.ps1` (opens on http://localhost:8002)
 
 No build step. Put the folder on any static host (for example its own GitHub Pages repository).
