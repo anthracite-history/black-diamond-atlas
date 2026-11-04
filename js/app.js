@@ -177,7 +177,7 @@
     _load: function (url, bounds, zoom, thenUrl) {
       var map = this._map;
       this._drop('_pending');
-      var ov = L.imageOverlay(url, bounds, { pane: this.options.pane, opacity: 0, interactive: false });
+      var ov = L.imageOverlay(url, bounds, { pane: this.options.pane, opacity: 0, interactive: false, className: this.options.className || '' });
       ov.zoom = zoom;
       this._pending = ov;
       this.fire('loading');
@@ -244,7 +244,7 @@
   // The hillshade has 1 m cells. Asking for finer pixels only gets blocks back, so it is fetched no finer
   // than 1.3 map metres a pixel (1 m on the ground here) and the browser smooths it when zoomed in further.
   var lidarMake = exportLayer(PASDA + 'pasda/USGS_Hillshade2017_2020/MapServer/export', '&format=jpg', {
-    minRes: 1.3, attribution: 'LIDAR: USGS 3DEP via <a href="https://www.pasda.psu.edu/">PASDA</a>'
+    minRes: 1.3, className: 'sharpen', attribution: 'LIDAR: USGS 3DEP via <a href="https://www.pasda.psu.edu/">PASDA</a>'
   });
   var satelliteMake = tiles('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
     maxNativeZoom: 19, attribution: 'Imagery &copy; Esri, Maxar, Earthstar Geographics'
@@ -263,7 +263,7 @@
       make: pemaTiles('PEMAImagery2021_2023cache') },
     { key: 'slope', label: 'Slope', sub: 'steep ground',
       hint: 'Steep ground in warm colors. The sides of banks, stripping cuts and fills stand out.',
-      make: exportLayer(ELEVATION + 'exportImage', '&format=jpgpng&renderingRule=' +
+      make: exportLayer(ELEVATION + 'exportImage', '&format=png&renderingRule=' +   // PNG: JPEG blurred the thin coloured edges
         encodeURIComponent(JSON.stringify({ rasterFunction: 'Slope Map' })), {
         attribution: 'Slope: <a href="https://www.usgs.gov/3d-elevation-program">USGS 3DEP</a>'
       }) },
@@ -292,7 +292,7 @@
     { key: 'naip2004', year: 2004, label: '2004', kind: 'photo', name: 'Aerial photos, infrared', make: pasdaPhotos('NAIP2004_WEB') },
     { key: 'lidar08', year: 2007, label: '2006–08', kind: 'lidar', name: 'LIDAR, first survey',
       hint: 'The first statewide LIDAR. Blink it over today\'s LIDAR to see ground that changed.',
-      make: exportLayer(PASDA + 'pasda/PAMAP_Hillshade_WEB/MapServer/export', '&format=jpg', {
+      make: exportLayer(PASDA + 'pasda/PAMAP_Hillshade_WEB/MapServer/export', '&format=jpg', { className: 'sharpen',
         attribution: 'LIDAR: PAMAP via <a href="https://www.pasda.psu.edu/">PASDA</a>'
       }) },
     { key: 'pamap', year: 2007.5, label: '2007–08', kind: 'photo', name: 'Aerial photos, leaf-off',
