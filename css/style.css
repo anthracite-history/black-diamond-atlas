@@ -428,4 +428,4 @@ kbd {
 .town-name.gone span { font-style: italic; font-weight: 400; color: var(--text-soft); }
 
 /* LIDAR hillshades: a little more contrast, as the grey relief reads flat. */
-.leaflet-image-layer.lidar-img { filter: contrast(1.15); }
+.lidar-img { filter: contrast(1.15); }
