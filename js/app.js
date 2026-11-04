@@ -146,14 +146,16 @@
       var map = this._map;
       if (!map) return;
       var v = this.view(map);
-      if (this._current && this._current._url === v.sharp) return;
+      if (this._current && (this._current._url === v.sharp || this._current._url === v.finest)) return;
       // A quarter-size preview first when nothing usable is on screen (first load or a new zoom level),
-      // unless the sharp image was already fetched ahead of time.
+      // unless the sharp image was already fetched ahead of time. Then the sharp one, then the finest if there is one.
       var needPreview = (!this._current || this._current.zoom !== v.zoom) && !prefetched[v.sharp] && v.preview !== v.sharp;
-      this._load(needPreview ? v.preview : v.sharp, v.bounds, v.zoom, needPreview ? v.sharp : null);
+      var steps = [needPreview && v.preview, v.sharp, v.finest].filter(Boolean);
+      this._load(steps[0], v.bounds, v.zoom, steps.slice(1));
     },
 
     // The image addresses for the current view: sharp (up to 2x on high-resolution screens) and a quarter-size preview.
+    // With options.finer ({ url, extra, zoom }), also "finest" from that slower service once zoomed in to finer.zoom.
     view: function (map) {
       var size = map.getSize(), zoom = map.getZoom();
       var px = map.getPixelBounds();
@@ -162,19 +164,21 @@
       var nw = map.unproject(min, zoom), se = map.unproject(max, zoom);
       var a = L.CRS.EPSG3857.project(nw), b = L.CRS.EPSG3857.project(se);
       var self = this;
-      function urlAt(ratio) {
-        if (self.options.minRes) ratio = Math.min(ratio, (b.x - a.x) / (max.x - min.x) / self.options.minRes);
+      function urlAt(ratio, base, extra, minRes) {
+        if (minRes) ratio = Math.min(ratio, (b.x - a.x) / (max.x - min.x) / minRes);
         var w = Math.min(4096, Math.round((max.x - min.x) * ratio)), h = Math.min(4096, Math.round((max.y - min.y) * ratio));
-        return self._url + '?bbox=' + [a.x, b.y, b.x, a.y].map(function (v) { return v.toFixed(1); }).join(',') +
-          '&bboxSR=3857&imageSR=3857&size=' + w + ',' + h + '&f=image' + self._extra;
+        return base + '?bbox=' + [a.x, b.y, b.x, a.y].map(function (v) { return v.toFixed(1); }).join(',') +
+          '&bboxSR=3857&imageSR=3857&size=' + w + ',' + h + '&f=image' + extra;
       }
+      var ratio = Math.min(Math.max(window.devicePixelRatio || 1, 1), 2), o = this.options, f = o.finer;
       return {
-        sharp: urlAt(Math.min(Math.max(window.devicePixelRatio || 1, 1), 2)), preview: urlAt(0.5),
+        sharp: urlAt(ratio, this._url, this._extra, o.minRes), preview: urlAt(0.5, this._url, this._extra, o.minRes),
+        finest: f && zoom >= f.zoom ? urlAt(ratio, f.url, f.extra) : null,
         bounds: L.latLngBounds(nw, se), zoom: zoom
       };
     },
 
-    _load: function (url, bounds, zoom, thenUrl) {
+    _load: function (url, bounds, zoom, next) {
       var map = this._map;
       this._drop('_pending');
       var ov = L.imageOverlay(url, bounds, { pane: this.options.pane, opacity: 0, interactive: false, className: this.options.className || '' });
@@ -191,7 +195,7 @@
         this._current = ov.setOpacity(this.options.opacity);
         var self = this;
         setTimeout(function () { if (self._fading && self._fading !== self._current) self._drop('_fading'); }, 350);
-        if (thenUrl) this._load(thenUrl, bounds, zoom, null);   // the preview is up; now the sharp one
+        if (next.length) this._load(next[0], bounds, zoom, next.slice(1));   // this one is up; now the next, sharper one
         else this.fire('load');
       }, this);
       ov.on('error', function () {
@@ -242,9 +246,13 @@
   }
 
   // The hillshade has 1 m cells. Asking for finer pixels only gets blocks back, so it is fetched no finer
-  // than 1.3 map metres a pixel (1 m on the ground here) and the browser smooths it when zoomed in further.
+  // than 1.3 map metres a pixel (1 m on the ground here), which the browser has to stretch from zoom 17 in.
+  // There, once it is up, USGS's own shading replaces it: worked out from the elevations at screen resolution,
+  // so edges stay crisp. It takes USGS 10-15 s; if it fails, the stretched one stays.
   var lidarMake = exportLayer(PASDA + 'pasda/USGS_Hillshade2017_2020/MapServer/export', '&format=jpg', {
-    minRes: 1.3, className: 'sharpen', attribution: 'LIDAR: USGS 3DEP via <a href="https://www.pasda.psu.edu/">PASDA</a>'
+    minRes: 1.3, className: 'lidar-img', attribution: 'LIDAR: USGS 3DEP via <a href="https://www.pasda.psu.edu/">PASDA</a>',
+    finer: { url: ELEVATION + 'exportImage', zoom: 17,
+      extra: '&format=jpg&compressionQuality=90&renderingRule=' + encodeURIComponent(JSON.stringify({ rasterFunction: 'Hillshade Gray' })) }
   });
   var satelliteMake = tiles('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
     maxNativeZoom: 19, attribution: 'Imagery &copy; Esri, Maxar, Earthstar Geographics'
@@ -292,7 +300,7 @@
     { key: 'naip2004', year: 2004, label: '2004', kind: 'photo', name: 'Aerial photos, infrared', make: pasdaPhotos('NAIP2004_WEB') },
     { key: 'lidar08', year: 2007, label: '2006–08', kind: 'lidar', name: 'LIDAR, first survey',
       hint: 'The first statewide LIDAR. Blink it over today\'s LIDAR to see ground that changed.',
-      make: exportLayer(PASDA + 'pasda/PAMAP_Hillshade_WEB/MapServer/export', '&format=jpg', { className: 'sharpen',
+      make: exportLayer(PASDA + 'pasda/PAMAP_Hillshade_WEB/MapServer/export', '&format=jpg', { className: 'lidar-img',
         attribution: 'LIDAR: PAMAP via <a href="https://www.pasda.psu.edu/">PASDA</a>'
       }) },
     { key: 'pamap', year: 2007.5, label: '2007–08', kind: 'photo', name: 'Aerial photos, leaf-off',

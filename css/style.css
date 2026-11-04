@@ -427,6 +427,5 @@ kbd {
 }
 .town-name.gone span { font-style: italic; font-weight: 400; color: var(--text-soft); }
 
-/* LIDAR hillshades: sharpened (the #sharpen filter in index.html) and a little more contrast, as the grey relief
-   reads flat and soft once zoomed in past its 1 m cells. */
-.leaflet-image-layer.sharpen { filter: url(#sharpen) contrast(1.15); }
+/* LIDAR hillshades: a little more contrast, as the grey relief reads flat. */
+.leaflet-image-layer.lidar-img { filter: contrast(1.15); }

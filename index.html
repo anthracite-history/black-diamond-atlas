@@ -24,17 +24,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&family=Source+Sans+3:wght@400;600&display=swap">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="">
-  <link rel="stylesheet" href="css/style.css?v=18">
+  <link rel="stylesheet" href="css/style.css?v=19">
 </head>
 <body>
-  <!-- Unsharp mask for the LIDAR hillshades (CSS .sharpen): the picture minus a blurred copy of itself, so edges
-       of banks, pits and rail beds stay crisp when the 1 m data is shown larger than life. -->
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
-    <filter id="sharpen" color-interpolation-filters="sRGB">
-      <feGaussianBlur in="SourceGraphic" stdDeviation="1.4" result="soft"/>
-      <feComposite in="SourceGraphic" in2="soft" operator="arithmetic" k1="0" k2="2" k3="-1" k4="0"/>
-    </filter>
-  </svg>
   <header class="topbar">
     <a class="brand" href="./" aria-label="Black Diamond Atlas, reset view">
       <img src="icons/headframe.svg" alt="" width="28" height="28">
@@ -226,6 +218,6 @@
   </svg>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin=""></script>
-  <script src="js/app.js?v=40"></script>
+  <script src="js/app.js?v=41"></script>
 </body>
 </html>
