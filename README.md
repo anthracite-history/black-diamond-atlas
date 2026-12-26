@@ -1,7 +1,7 @@
 # Black Diamond Atlas
 
 A map for finding what's left of Pennsylvania's old anthracite collieries ("black diamonds" was the old name for hard coal). A companion to
-[Anthracite Collieries of Pennsylvania](https://theman42069.github.io/anthracite-collieries/), but a separate site.
+[Anthracite Collieries of Pennsylvania](https://anthracite-history.github.io/anthracite-collieries/), but a separate site.
 
 ## What it does
 

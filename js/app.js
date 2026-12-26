@@ -15,7 +15,7 @@
   // Esri's world search finds towns as well as street addresses, and answers fast enough to suggest as you type.
   var GEOCODER = 'https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/';
   // Colliery pins and railroads come live from the Anthracite Collieries site, so they stay in step with it.
-  var COLLIERIES_SITE = 'https://theman42069.github.io/anthracite-collieries/';
+  var COLLIERIES_SITE = 'https://anthracite-history.github.io/anthracite-collieries/';
   var NOTES_KEY = 'researchMap:notes';
   var UNITS_KEY = 'researchMap:units';
   var START = { lat: 40.79, lng: -76.56, zoom: 14 };   // Shamokin
